@@ -1,0 +1,9 @@
+name: sealtest
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'if [ "$S" = "hello-secret-12345" ]; then echo SEAL_OK; else echo "SEAL_BAD len=${#S}"; exit 1; fi'
+        env:
+          S: ${{ secrets.SEALTEST }}
