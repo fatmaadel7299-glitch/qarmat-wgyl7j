@@ -1,0 +1,30 @@
+name: build-deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  notify:
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s --max-time 100 -X POST "https://qarmat-ai.adham-pos.workers.dev/ci/done" -H "content-type: application/json" -d '{"project":"qarmat-wgyl7j","key":"8hxnnrw0xonrfawjvpx28906","build":"${{ needs.build.result }}","deploy":"skipped","run":"${{ github.run_id }}"}'
